@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OSystemdX
+Comment=Offline systemd service sandboxing & exposure scorer
+Exec=OSystemdX
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=OCore;
+Keywords=OSystemdX;owlsec;security;systemd;sandbox;hardening;exposure;
+StartupNotify=true
