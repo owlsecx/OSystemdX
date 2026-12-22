@@ -8,7 +8,7 @@ version = "1.0"
 description = "Offline, read-only systemd service sandboxing and exposure scorer — discovers units and merges drop-ins, scores 31 weighted sandboxing directives, flags secrets, writable ExecStart paths and exposed sockets, generates hardened overrides and exports TXT/MD/JSON/CSV/SARIF"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ['systemd', 'sandboxing', 'hardening', 'exposure', 'audit', 'owlsec']
 classifiers = [
