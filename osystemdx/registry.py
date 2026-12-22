@@ -1,9 +1,15 @@
 
 
 from __future__ import annotations
+
+from typing import TYPE_CHECKING as _TYPE_CHECKING
+
 from .deps import Any, Callable, Dict, Optional, Tuple
 from .context import Ctx
 from .unit_model import Unit
+
+if _TYPE_CHECKING:
+    from .context import Facts
 
 # ═══════════════════════════════════════════════════════════════
 # RULE REGISTRY
