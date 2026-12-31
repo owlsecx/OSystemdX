@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "osystemdx"
-version = "1.0"
+version = "2.0.0"
 description = "Offline, read-only systemd service sandboxing and exposure scorer — discovers units and merges drop-ins, scores 31 weighted sandboxing directives, flags secrets, writable ExecStart paths and exposed sockets, generates hardened overrides and exports TXT/MD/JSON/CSV/SARIF"
 readme = "README.md"
 requires-python = ">=3.8"

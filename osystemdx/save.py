@@ -86,11 +86,12 @@ def offer_export(result: Dict[str, Any], label: str = "") -> None:
     print(f"  {color('[3]', C.GREEN)}  JSON  (snapshot — usable with Compare)")
     print(f"  {color('[4]', C.GREEN)}  CSV")
     print(f"  {color('[5]', C.GREEN)}  SARIF 2.1.0")
+    print(f"  {color('[6]', C.GREEN)}  HTML")
     fmt = input(color("  [»] Format [1]: ", C.CYAN)).strip() or "1"
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
     base = f"osystemdx-{label or 'scan'}-{ts}"
     fmap = {"1": ("txt", ".txt"), "2": ("md", ".md"), "3": ("json", ".json"),
-            "4": ("csv", ".csv"), "5": ("sarif", ".sarif")}
+            "4": ("csv", ".csv"), "5": ("sarif", ".sarif"), "6": ("html", ".html")}
     key, ext = fmap.get(fmt, ("txt", ".txt"))
     data = EXPORTERS[key](result, CONFIG.get("min_severity", "info"))
     offer_save(data, base + ext, ask_first=False)

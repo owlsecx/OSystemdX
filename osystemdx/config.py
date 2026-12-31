@@ -13,6 +13,7 @@ _CONFIG_FILE  = _APP_DIR / "config.json"
 _SNAP_DIR     = _APP_DIR / "snapshots"
 
 _DEFAULT_CONFIG: Dict[str, Any] = {
+    "accept_file":      "",
     "root":          "/",
     "include_user":  True,
     "min_severity":  "info",

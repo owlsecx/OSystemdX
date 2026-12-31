@@ -1,6 +1,10 @@
 
 
 from __future__ import annotations
+from .accepted import accepted_text
+from .recognise import why_unknown
+from .accepted import load_accepted
+from .accepted import apply_accepted
 from .deps import Any, Dict, Optional, datetime, os, re
 from .compare import compare_snapshots, load_snapshot
 from .config import CONFIG, _CONFIG_FILE, _DEFAULT_CONFIG, _SNAP_DIR, save_config
@@ -25,11 +29,21 @@ from .unit_model import parse_bool
 
 _LAST: Dict[str, Any] = {"result": None}
 
+def _without_accepted(rep: Dict[str, Any]) -> Dict[str, Any]:
+    """Leave out what the list of the settings accepts."""
+    if CONFIG.get("accept_file"):
+        try:
+            rep = apply_accepted(rep, load_accepted(CONFIG["accept_file"]))
+        except (OSError, ValueError) as e:
+            err("Accepted list not used: " + str(e))
+    return rep
+
+
 def _scan_live(root: Optional[str] = None) -> Dict[str, Any]:
     r = root or CONFIG.get("root", "/")
     if not os.path.isdir(r):
         raise FileNotFoundError(f"root directory not found: {r}")
-    res = spinner_run(lambda: scan(r, bool(CONFIG.get("include_user", True))), "parsing units")
+    res = _without_accepted(spinner_run(lambda: scan(r, bool(CONFIG.get("include_user", True))), "parsing units"))
     _LAST["result"] = res
     return res
 
@@ -82,12 +96,17 @@ def module_file() -> None:
         err("No path given."); return
     if not os.path.isfile(os.path.expanduser(p)):
         err(f"Not a file: {p}"); return
+    why = why_unknown(os.path.expanduser(p))
+    if why:
+        err("Not graded: " + why); return
     u = load_single_file(p)
     ctx = Ctx("/", [u], check_owner=False)
     rep = analyze_unit(u, ctx)
-    render_unit(rep, CONFIG.get("min_severity", "info"))
-    res = {"tool": "OSystemdX", "version": __version__, "generated": stamp(utc=True) + "Z",
-           "root": "/", "units": [rep], "summary": summarize([rep]), "_ctx": ctx, "elapsed": 0}
+    res = _without_accepted({
+        "tool": "OSystemdX", "version": __version__, "generated": stamp(utc=True) + "Z",
+        "root": "/", "units": [rep], "summary": summarize([rep]), "_ctx": ctx, "elapsed": 0})
+    render_unit(res["units"][0], CONFIG.get("min_severity", "info"))
+    print(accepted_text(res), end="")
     if confirm("Show hardened override?", True):
         prof = ask("Profile (safe/aggressive)", CONFIG.get("profile", "safe"))
         text = generate_override(u, rep, ctx, prof)

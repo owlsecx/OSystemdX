@@ -1,6 +1,8 @@
 
 
 from __future__ import annotations
+from .accepted import accepted_text
+from .html_report import report_to_html
 from .deps import Any, Callable, Dict, List, csv, io, json, re
 from .constants import __version__, __website__
 from .registry import RULES
@@ -41,7 +43,7 @@ def report_to_txt(result: Dict[str, Any], min_sev: str = "info") -> str:
             b.write(f"             {f['cwe']} | {f['mitre']} | {f['cis']}\n")
         if r.get("missing"):
             b.write("  missing: " + ", ".join(r["missing"][:8]) + "\n")
-    return b.getvalue()
+    return b.getvalue() + accepted_text(result)
 
 def _md_escape(s: str) -> str:
     return str(s).replace("|", "\\|")
@@ -72,7 +74,7 @@ def report_to_md(result: Dict[str, Any], min_sev: str = "info") -> str:
         for f in r["findings"]:
             lines.append(f"| {f['severity']} | {f['rule']} | {_md_escape(f['title'])} | "
                          f"{_md_escape(f['detail'])} | {f['cwe']} | {f['mitre']} |")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n" + accepted_text(result, "md")
 
 def _jsonable(result: Dict[str, Any]) -> Dict[str, Any]:
     return {k: v for k, v in result.items() if not k.startswith("_")}
@@ -143,4 +145,5 @@ def report_to_sarif(result: Dict[str, Any], min_sev: str = "info") -> str:
 EXPORTERS: Dict[str, Callable[[Dict[str, Any], str], str]] = {
     "txt": report_to_txt, "md": report_to_md, "json": report_to_json,
     "csv": report_to_csv, "sarif": report_to_sarif,
+    "html": report_to_html,
 }

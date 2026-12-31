@@ -110,6 +110,7 @@ def analyze_unit(u: Unit, ctx: Ctx) -> Dict[str, Any]:
     else:
         dscore = 0.0
     score = min(10.0, round(dscore + min(penalty, 3.5), 1))
+    rep["weight_total"] = total_w
     rep["directive_score"] = round(dscore, 2)
     rep["penalty"] = round(penalty, 2)
     rep["score"] = score
@@ -173,6 +174,19 @@ def exceeds(reports: List[Dict[str, Any]], fail_on: str) -> bool:
     if fail_on in ("none", "", None):
         return False
     return any(sev_at_least(f["severity"], fail_on) for r in reports for f in r["findings"])
+
+def rescore_unit(rep: Dict[str, Any], kept: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """The unit with only the findings of `kept`; accepted directives count as fulfilled."""
+    bad = sum(f["weight"] * (0.5 if f["status"] == PARTIAL else 1.0) for f in kept if f["scored"])
+    penalty = sum(_RISK_PENALTY.get(f["severity"], 0.0) for f in kept if not f["scored"])
+    total = float(rep.get("weight_total") or 0)
+    dscore = 10.0 * bad / total if rep["kind"] == "service" and total else 0.0
+    score = min(10.0, round(dscore + min(penalty, 3.5), 1))
+    grade, label = grade_for(score)
+    missing = [f["directive"] for f in kept if f["scored"]]
+    return dict(rep, findings=kept, score=score, grade=grade, label=label, penalty=round(penalty, 2),
+                directive_score=round(dscore, 2), missing=[d for d in rep.get("missing") or [] if d in missing])
+
 
 def find_report(result: Dict[str, Any], name: str) -> Optional[Dict[str, Any]]:
     n = name.strip()
